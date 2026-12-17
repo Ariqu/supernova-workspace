@@ -1,0 +1,142 @@
+.setup-screen {
+  height: 100dvh;
+  width: 100%;
+  display: flex;
+  overflow: auto;
+  align-items: safe center;
+  padding: 36px 22px;
+  background: #f5f5f7;
+  color: #1d1d1f;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", sans-serif;
+}
+.setup-inner {
+  width: min(730px, 100%);
+  margin: auto;
+}
+.setup-screen .setup-inner {
+  text-align: center;
+}
+.setup-inner h1 {
+  font-size: clamp(26px, 3vw, 36px);
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+  margin: 22px 0 12px;
+}
+.setup-inner p {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted, #636366);
+  margin: 0 0 26px;
+}
+.setup-screen .setup-inner p {
+  color: #636366;
+}
+.setup-inner form,
+.setup-fields {
+  display: grid;
+  gap: 18px;
+  text-align: left;
+}
+.setup-inner label {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.setup-inner input,
+.setup-inner select {
+  min-width: 0;
+  width: 100%;
+}
+.setup-screen .setup-inner input {
+  background: #fff;
+  color: #1d1d1f;
+  border-color: #d6d6db;
+  min-height: 44px;
+}
+.setup-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.setup-screen .setup-choices button {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 24px 20px;
+  align-content: start;
+  text-align: left;
+  background: #fff;
+  border-radius: 20px;
+  box-shadow:
+    0 2px 6px #00000007,
+    0 8px 26px #16233906;
+  transition:
+    box-shadow 0.16s ease,
+    color 0.16s;
+}
+.setup-choices button:hover,
+.setup-choices button:focus-visible {
+  outline: 2px solid #007aff55;
+}
+.setup-screen .setup-choices [aria-pressed="true"] {
+  color: #005dca;
+  box-shadow:
+    0 0 0 2px #007aff,
+    0 6px 24px #007aff14;
+}
+.setup-choices svg:first-child {
+  width: 26px;
+  height: 26px;
+  margin-bottom: 12px;
+  stroke-width: 1.6;
+}
+.setup-choices svg:last-child {
+  position: absolute;
+  right: 16px;
+  top: 18px;
+}
+.setup-choices strong {
+  font-size: 17px;
+  letter-spacing: -0.025em;
+}
+.setup-choices span,
+.setup-screen .setup-back {
+  color: #636366;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.setup-screen .setup-back {
+  margin-top: 24px;
+}
+.setup-fields {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+}
+.setup-screen .setup-fields .primary {
+  background: #006ad9;
+  color: white;
+  min-height: 44px;
+  border-radius: 12px;
+}
+@media (max-width: 680px) {
+  .setup-choices,
+  .setup-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .setup-screen .setup-choices button {
+    padding: 18px 34px 18px 56px;
+    gap: 5px;
+  }
+  .setup-choices svg:first-child {
+    position: absolute;
+    left: 16px;
+    top: 20px;
+  }
+  .setup-inner form {
+    gap: 20px;
+  }
+}

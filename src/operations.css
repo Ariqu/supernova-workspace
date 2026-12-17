@@ -1,0 +1,229 @@
+.op-metrics,
+.op-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 12px;
+}
+.op-metrics > div,
+.op-grid > button,
+.dependencies,
+.process-info {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  min-width: 0;
+}
+.op-metrics > div {
+  display: grid;
+  gap: 8px;
+  align-content: space-between;
+}
+.op-metrics strong {
+  font-size: 23px;
+  letter-spacing: -0.04em;
+  font-weight: 600;
+}
+.op-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.op-grid > button {
+  padding: 24px;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 12px;
+  line-height: 1.55;
+}
+.op-grid > button:hover,
+.plan-row:hover {
+  background: var(--pale);
+}
+.op-grid > button > svg {
+  width: 42px;
+  height: 42px;
+  padding: 10px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--paper));
+  color: var(--accent);
+}
+.op-grid b {
+  font-size: 17px;
+  font-weight: 600;
+}
+.op-grid span {
+  color: var(--muted);
+  font-weight: 430;
+  flex: 1;
+}
+.op-grid small {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 8px;
+  margin-top: 8px;
+}
+.op-grid small svg:last-child {
+  margin-left: auto;
+  color: var(--accent);
+}
+.operations > .outline {
+  align-self: flex-start;
+}
+.operations .records button.workline {
+  width: 100%;
+  border-radius: 0;
+}
+.operations label {
+  max-width: 100%;
+}
+.operations select {
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+.desk-metrics summary {
+  font-size: 13px;
+}
+.desk-metrics .op-metrics > div {
+  background: var(--pale);
+  border: none;
+}
+.dependencies {
+  padding: 12px 14px;
+  font-size: 13px;
+}
+.dependencies summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+}
+.dependencies summary:after {
+  content: "+";
+  margin-left: auto;
+}
+.dependencies[open] summary:after {
+  content: "−";
+}
+.dependencies small,
+.process-info small,
+.plan-row small {
+  display: block;
+  font-weight: 420;
+  line-height: 1.5;
+}
+.dependencies small {
+  margin: 8px 0;
+}
+.dependencies > div {
+  max-height: 180px;
+  overflow: auto;
+}
+.dependencies label {
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.dependencies li {
+  margin: 6px 0;
+}
+.process-info {
+  display: grid;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.process-info progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.proc-step {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  line-height: 1.5;
+}
+.proc-step i {
+  flex: none;
+  font-style: normal;
+  font-size: 12px;
+  color: var(--accent);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--pale);
+  display: grid;
+  place-items: center;
+}
+.proc-step.finished i {
+  color: #18a982;
+}
+.proc-step button {
+  margin-top: 8px;
+  display: block;
+  font-size: 13px;
+}
+.schedule {
+  overflow: auto;
+}
+.plan-row {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr minmax(150px, 0.6fr) 20px;
+  width: 100%;
+  border-radius: 0;
+  gap: 28px;
+  padding: 17px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.plan-row + .plan-row {
+  border-top: 1px solid var(--line);
+}
+.plan-row b {
+  display: block;
+  margin: 4px 0;
+  font-weight: 580;
+}
+.plan-track {
+  display: block;
+  position: relative;
+  background: var(--pale);
+  height: 12px;
+  border-radius: 4px;
+  margin: 6px 0 10px;
+  overflow: hidden;
+}
+.plan-track span {
+  position: absolute;
+  height: 100%;
+  min-width: 3px;
+  border-radius: 4px;
+  background: #67adad;
+}
+.plan-track span.critical {
+  background: #9e7ce8;
+}
+@media (max-width: 950px) {
+  .op-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .plan-row {
+    gap: 12px;
+    grid-template-columns: 1fr 1fr;
+  }
+  .plan-row > svg {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  .op-grid,
+  .plan-row {
+    grid-template-columns: 1fr;
+  }
+  .op-metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .op-metrics > div {
+    padding: 12px;
+  }
+  .op-metrics strong {
+    font-size: 18px;
+  }
+}
