@@ -1,4 +1,4 @@
-# Supernova 0.3
+# Supernova 0.2
 
 Lokalna aplikacja dla firm i grup znajomych. Łączy tablice projektów, zadania prywatne, kalendarz, skrzynkę, strony i obsługę zgłoszeń IT. To kolejna wersja aplikacji Orbit. Nazwy plików danych i zmiennych środowiskowych pozostały zgodne ze starszą wersją.
 
@@ -6,7 +6,7 @@ Lokalna aplikacja dla firm i grup znajomych. Łączy tablice projektów, zadania
 
 [Porównanie z Jirą, ClickUp, Microsoft Project i dwoma projektami IT](docs/analiza.md) · [Instrukcja uruchomienia](#uruchomienie-na-windows-10-i-11) · [Ekran startowy](docs/supernova.jpg) · [Schematy](docs/dokumentacja.jpg)
 
-## Co nowego w 0.3
+## Co nowego w 0.2
 
 - **Dynamic Island** pozwala rozpocząć pracę nad konkretnym zadaniem. Wybierz 15, 25, 50 minut albo ∞. Pauza zatrzymuje licznik. Po osiągnięciu celu czas nadal się nalicza. „Zapisz czas” kończy sesję i dodaje prywatny wpis w „Mojej pracy”. Sesję można wznowić po ponownym otwarciu strony. Stoper w trzeciej zakładce działa niezależnie.
 - **Moja praca** łączy prywatne zadania, przydziały ze wszystkich projektów, wspólne To Do i własną kolejkę IT. Administrator widzi też oczekujące decyzje. Filtry pokazują sprawy na dziś, zaległe, zablokowane i zgłoszenia. Zapisany czas trafia do dnia zakończenia sesji.
