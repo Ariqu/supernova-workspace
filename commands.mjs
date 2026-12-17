@@ -1,3 +1,4 @@
+import { profileName } from "./spaces.mjs";
 import { needsApproval } from "./workflow.mjs";
 import { catalog } from "./catalog.mjs";
 import { stages, levels, ticketStates, services, day, roles } from "./seed.mjs";
@@ -201,7 +202,7 @@ export async function executeCommand(
     case "group":
       return [
         org.title,
-        org.groupType === "friends" ? "Grupa" : "Firma",
+        org.groupType === "friends" ? "Grupa" : profileName(org.groupType),
         org.defaultTheme || "default_white",
       ].join(" · ");
     case "renamegroup":

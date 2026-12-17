@@ -5,8 +5,10 @@
   "scripts": {
     "build": "tsc --noEmit && vite build",
     "start": "node server.mjs",
-    "test": "node test.mjs && node commands-test.mjs",
-    "test:ui": "node ui-test.mjs",
+    "test": "node test.mjs && node commands-test.mjs && node studio-test.mjs",
+    "test:ui": "node ui-test.mjs && node studio-ui.mjs",
+    "benchmark": "node benchmark.mjs",
+    "benchmark:ui": "node studio-ui.mjs --bench",
     "docs": "node docs.mjs"
   },
   "dependencies": {

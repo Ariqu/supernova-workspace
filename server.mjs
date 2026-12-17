@@ -1,3 +1,15 @@
+import { profiles } from "./spaces.mjs";
+import { engine, endpoint } from "./rules.mjs";
+import {
+  studio,
+  studioOps,
+  isMember,
+  nextKey,
+  scope,
+  redact,
+  fileAccess,
+} from "./studio.mjs";
+const traffic = new Map();
 import { operations, executeOperation, personalKinds } from "./operations.mjs";
 import {
   templateFor,
@@ -40,11 +52,28 @@ if (process.env.MONGO_URL) {
   rows = fs.existsSync(file)
     ? JSON.parse(fs.readFileSync(file, "utf8"))
     : demo();
+let backupTime = 0;
 async function persist(next) {
   // On Windows a reader can briefly block replacement of the destination.
   // Never truncate the active database when this happens.
   const temp = file + ".new";
   try {
+    if (
+      !file.startsWith("check-") &&
+      fs.existsSync(file) &&
+      Date.now() - backupTime >= 3600000
+    ) {
+      const backup = file + ".bak";
+      const last = await fs.promises.stat(backup).catch((e) => {
+        if (e.code !== "ENOENT") throw e;
+        return null;
+      });
+      if (!last || Date.now() - last.mtimeMs >= 3600000) {
+        await fs.promises.copyFile(file, backup + ".new");
+        await fs.promises.rename(backup + ".new", backup);
+      }
+      backupTime = Date.now();
+    }
     await fs.promises.writeFile(temp, JSON.stringify(next), { mode: 0o600 });
     for (let i = 0; ; i++) {
       try {
@@ -81,7 +110,19 @@ function indexRows() {
 indexRows();
 const get = (id) => byId.get(id),
   all = (k) => byKind.get(k) || [];
+const automationContext = () => ({
+  all,
+  get,
+  uid,
+  admin,
+  agent,
+  visible,
+  validateDependencies,
+});
 async function put(...items) {
+  return commit(engine(items, automationContext()));
+}
+async function commit(items) {
   const ids = new Set(items.map((x) => x.id));
   const previous = rows.filter((x) => ids.has(x.id));
   const next = rows
@@ -132,6 +173,20 @@ const admin = (u) => roles.slice(0, 2).includes(u.role),
   agent = (u) => admin(u) || u.role === roles[2];
 const shared = (r, u) => r?.kind === "project" && r.partners?.includes(u.org);
 function visible(r, u) {
+  if (!r || !u || u.disabled) return false;
+  const policy = scope(r, u, { get, admin, agent });
+  if (policy !== null) return policy;
+  if (
+    r.kind === "notice" &&
+    r.target &&
+    ["ticket", "task", "form", "canvas", "asset", "folder"].includes(
+      get(r.target)?.kind,
+    ) &&
+    !visible(get(r.target), u)
+  )
+    return false;
+  if (r.kind === "task" && r.department)
+    return r.org === u.org && (admin(u) || isMember(r.department, u, get));
   if (r.kind === "invite")
     return admin(u) && r.org === u.org && r.expires > Date.now();
   if (r.kind === "audit") return admin(u) && u.org === r.org;
@@ -143,7 +198,11 @@ function visible(r, u) {
 }
 function state(u) {
   return {
-    apiVersion: 3,
+    rev,
+    apiVersion: 4,
+    integrations: admin(u)
+      ? { api: !!endpoint("api"), email: !!endpoint("email") }
+      : undefined,
     me: u.id,
     mode: db ? "MongoDB" : "Lokalnie",
     rows: rows
@@ -161,7 +220,7 @@ function state(u) {
           delete x.email;
           delete x.lastLogin;
         }
-        return x;
+        return redact(x, u, { get, admin, visible });
       }),
   };
 }
@@ -241,7 +300,8 @@ async function act(b, u, res, token) {
         id: org,
         org,
         kind: "org",
-        title: required(b.company),
+        title: b.setup === true ? x.name : required(b.company),
+        ...(b.setup === true ? { needsSetup: true } : {}),
         groupType: b.groupType === "friends" ? "friends" : "company",
       },
       x,
@@ -264,7 +324,74 @@ async function act(b, u, res, token) {
     if (op !== "state") res.statusCode = 401;
     return null;
   }
-  if (op === "state") return state(u);
+  if (op === "state")
+    return b.rev === rev && b.account === u.id ? { unchanged: true } : state(u);
+  const workspace = get(u.org);
+  if (op === "setupWorkspace") {
+    check(
+      admin(u) &&
+        (Object.hasOwn(profiles, b.type) ||
+          (b.type === "friends" &&
+            workspace.groupType === "friends" &&
+            !workspace.needsSetup)),
+      "Wybierz rodzaj przestrzeni.",
+    );
+    const initial = !!workspace.needsSetup;
+    check(
+      initial === (b.initial === true) &&
+        (workspace.version || 0) === (b.version || 0) &&
+        (!b.previous || b.previous === workspace.title),
+      "Sprawdź aktualną nazwę i rodzaj grupy.",
+    );
+    const title = required(b.title).replace(/\s+/g, " "),
+      profile = profiles[b.type] || { name: "Grupa znajomych" };
+    check(title.length <= 80, "Nazwa może mieć do 80 znaków.");
+    const items = [
+      {
+        ...workspace,
+        needsSetup: false,
+        title,
+        groupType: b.type,
+        version: (workspace.version || 0) + 1,
+      },
+      {
+        kind: "audit",
+        org: u.org,
+        by: u.id,
+        at: now,
+        id: uid(),
+        title,
+        action: initial
+          ? "Skonfigurowano przestrzeń"
+          : "Zmieniono ustawienia grupy",
+        detail: profile.name,
+      },
+    ];
+    if (initial) {
+      const project = all("project").find((x) => x.org === u.org);
+      if (project) items.push({ ...project, title: profile.project });
+      const pref = all("prefs").find((x) => x.by === u.id) || {
+        id: uid(),
+        org: u.org,
+        by: u.id,
+        kind: "prefs",
+        at: now,
+      };
+      items.push({
+        ...pref,
+        data: {
+          ...pref.data,
+          widgets: profile.widgets,
+          navPins: profile.pins,
+          startView: "Pulpit",
+        },
+      });
+    }
+    await put(...items);
+    return state(u);
+  }
+  if (workspace?.needsSetup && op !== "presence")
+    throw Error("Dokończ konfigurację przestrzeni.");
   const org = u.org,
     make = (kind) => ({ id: uid(), org, kind, by: u.id, at: now });
   const r = get(id);
@@ -310,6 +437,49 @@ async function act(b, u, res, token) {
         body: x.title,
         target: x.id,
       }));
+  const context = {
+    r,
+    u,
+    get,
+    all,
+    now,
+    org,
+    put,
+    make,
+    admin,
+    agent,
+    visible,
+    notify,
+    required,
+    check,
+  };
+  if (studioOps.has(op)) {
+    const meta = await studio(b, context);
+    if (["upload", "testAutomation"].includes(op)) return meta;
+    return { ...state(get(u.id)), ...meta };
+  }
+  if (op === "presence") {
+    check(!id || r.kind === "canvas");
+    const event = {
+      id: id || "",
+      by: u.id,
+      x: Number(b.x) || 0,
+      y: Number(b.y) || 0,
+      editing: str(b.editing),
+    };
+    for (const c of clients) {
+      const session = sessions.get(c.sessionToken),
+        v = session?.end > now ? get(session.id) : null;
+      if (
+        v?.org === org &&
+        !v.disabled &&
+        v.id !== u.id &&
+        (!r || visible(r, v))
+      )
+        c.write("event: presence\ndata: " + JSON.stringify(event) + "\n\n");
+    }
+    return { ok: true };
+  }
   if (operations.has(op)) {
     await executeOperation(b, {
       now,
@@ -370,6 +540,12 @@ async function act(b, u, res, token) {
       check(
         !departments.some((d) => d.parent === id),
         "Przenieś najpierw podległe działy.",
+      );
+      check(
+        !rows.some(
+          (t) => t.department === id || t.published?.definition.route === id,
+        ),
+        "Dział jest używany przez formularz lub inny rekord.",
       );
       await put({ id, deleted: true });
     } else {
@@ -446,8 +622,14 @@ async function act(b, u, res, token) {
       if (s.id === u.id && k !== token) sessions.delete(k);
   } else if (op === "prefs") {
     const x = all("prefs").find((r) => r.by === u.id) || make("prefs");
-    check(b.data && JSON.stringify(b.data).length < 5000);
+    check(
+      b.data &&
+        typeof b.data === "object" &&
+        JSON.stringify({ ...x.data, ...b.data }).length < 42000,
+    );
+    const partial = b.rev === rev && b.account === u.id;
     await put({ ...x, data: { ...x.data, ...b.data } });
+    if (partial) return { rev, preference: get(x.id), me: u.id };
   } else if (op === "notice") {
     check(r?.kind === "notice" && r.by === u.id);
     const next = { ...r };
@@ -539,7 +721,7 @@ async function act(b, u, res, token) {
             ][b.scope ?? 0][b.urgency ?? 0]
           : 1,
       date: str(b.date),
-      key: "IT-" + (all("ticket").filter((t) => t.org === org).length + 1),
+      key: nextKey(all, org),
       checks: (template?.steps || []).map((text) => ({ text, done: false })),
       history: [
         {
@@ -571,6 +753,12 @@ async function act(b, u, res, token) {
           (a) => a.id === b.who && a.org === org && !a.disabled && agent(a),
         ),
     );
+    check(
+      !b.who || visible(r, get(b.who)),
+      "Wykonawca nie ma dostępu do tego zgłoszenia.",
+    );
+    if (r.submission?.definition.approval && r.status === 2)
+      check([1, 2, 6].includes(b.status), "Wymagana akceptacja.");
     if (!r.process && r.checks?.length && [4, 5].includes(b.status))
       check(
         r.checks.every((t, i) => b.checks?.[i]?.done ?? t.done),
@@ -647,9 +835,18 @@ async function act(b, u, res, token) {
       ...notify(x, "aktualizuje zgłoszenie"),
     );
   } else if (op === "comment") {
-    check(["task", "ticket", "post"].includes(r.kind) && u.role !== roles[4]);
+    check(
+      ["task", "ticket", "post"].includes(r.kind) &&
+        (u.role !== roles[4] || (r.kind === "ticket" && r.by === u.id)),
+    );
     if (r.kind === "task")
       check(get(r.project)?.members?.[u.id] !== roles[4] || admin(u));
+    check(
+      r.kind !== "ticket" ||
+        r.submission?.definition.comments !== false ||
+        agent(u),
+      "Komentowanie zostało wyłączone.",
+    );
     const internal = b.internal && r.kind === "ticket" && agent(u),
       field = internal ? "notes" : "comments";
     const x = {
@@ -699,6 +896,31 @@ async function act(b, u, res, token) {
       });
     } else if (op === "task") {
       const p = get(b.project);
+      const folder = b.folder === undefined ? r?.folder || "" : str(b.folder);
+      const list = get(folder);
+      check(
+        !folder ||
+          (list?.kind === "folder" &&
+            list.level === "Lista" &&
+            list.project === b.project &&
+            visible(list, u)),
+        "Sprawdź listę docelową.",
+      );
+      const department = list?.department || "";
+      check(
+        !b.who ||
+          !department ||
+          admin(get(b.who) || {}) ||
+          isMember(department, get(b.who) || {}, get),
+        "Przypisz członka działu.",
+      );
+      check(
+        !r ||
+          r.department === undefined ||
+          department === r.department ||
+          admin(u),
+        "Przeniesienie między działami wymaga administratora.",
+      );
       check(
         p?.kind === "project" &&
           visible(p, u) &&
@@ -757,6 +979,8 @@ async function act(b, u, res, token) {
         status: b.status,
         priority: b.priority,
         version: (r?.version || 0) + 1,
+        folder,
+        department,
         startDate: str(b.startDate),
         depends: [...new Set(b.depends ?? r?.depends ?? [])],
         estimate: Number(b.estimate || 0),
@@ -773,6 +997,12 @@ async function act(b, u, res, token) {
         ].slice(-50),
       };
       const projectTasks = all("task").filter((t) => t.project === p.id);
+      check(
+        projectTasks
+          .filter((t) => x.depends.includes(t.id) || t.depends?.includes(x.id))
+          .every((t) => (t.department || "") === department),
+        "Zależności wymagają tego samego zakresu dostępu.",
+      );
       validateDependencies(x, projectTasks);
       if (r?.status === 3 && x.status !== 3)
         check(
@@ -800,8 +1030,41 @@ async function act(b, u, res, token) {
                 target: t.id,
               }))
           : [];
+      let mapChanges = [];
+      if (!r && b.sourceNode) {
+        const m = get(b.sourceNode.map);
+        check(
+          m?.kind === "canvas" &&
+            m.version === b.sourceNode.version &&
+            visible(m, u) &&
+            (admin(u) || m.by === u.id || m.editors.includes(u.id)) &&
+            m.nodes.some((n) => n.id === b.sourceNode.node),
+          "Mapa jest niedostępna.",
+        );
+        mapChanges.push({
+          ...m,
+          version: m.version + 1,
+          updated: now,
+          log: [
+            ...(m.log || []),
+            {
+              by: u.id,
+              name: u.name,
+              at: now,
+              detail: "Utworzono zadanie z elementu",
+              version: m.version + 1,
+            },
+          ].slice(-150),
+          nodes: m.nodes.map((n) =>
+            n.id === b.sourceNode.node
+              ? { ...n, links: [...n.links, x.id] }
+              : n,
+          ),
+        });
+      }
       await put(
         x,
+        ...mapChanges,
         ...released,
         ...notify(x, r ? "aktualizuje zadanie" : "tworzy zadanie"),
       );
@@ -863,13 +1126,115 @@ function run(fn) {
   return p;
 }
 setInterval(() => {
-  for (let c of clients) c.write(": ping\n\n");
+  for (let c of clients) {
+    if (!(sessions.get(c.sessionToken)?.end > Date.now())) {
+      c.end("data: logout\n\n");
+      clients.delete(c);
+    } else c.write(": ping\n\n");
+  }
+  for (const [id, meter] of traffic)
+    if (Date.now() - meter.start > 60000) traffic.delete(id);
   run(async () => {
     const now = Date.now();
     for (const [key, session] of sessions)
       if (session.end < now) sessions.delete(key);
+    const discarded = all("blob")
+      .filter((f) => !f.target && now - f.at > 86400000)
+      .map((f) => ({ id: f.id, deleted: true }));
+    if (discarded.length) await put(...discarded);
+    for (const job of all("job").filter(
+      (j) => j.claimed && now - j.claimed > 60000,
+    )) {
+      await put(
+        { id: job.id, deleted: true },
+        {
+          id: uid(),
+          kind: "run",
+          by: job.by,
+          org: job.org,
+          at: now,
+          rule: job.rule,
+          target: job.target,
+          title: get(job.rule)?.title || "Integracja",
+          message:
+            "Brak potwierdzenia po przerwaniu wysyłki. Sprawdź odbiorcę przed ponowieniem.",
+        },
+      );
+    }
+    for (const job of all("job").filter((j) => j.due <= now && !j.claimed)) {
+      const rule = get(job.rule),
+        item = get(job.target),
+        owner = get(job.by);
+      const done = { id: job.id, deleted: true };
+      const log = (message) => ({
+        id: uid(),
+        kind: "run",
+        by: job.by,
+        org: job.org,
+        at: Date.now(),
+        title: rule?.title || "Proces",
+        message,
+        target: job.target,
+        rule: job.rule,
+      });
+      if (
+        !owner ||
+        owner.disabled ||
+        !admin(owner) ||
+        !rule?.enabled ||
+        rule.version !== job.version ||
+        !item ||
+        !visible(item, owner)
+      ) {
+        await put(done, log("Anulowano po zmianie wersji lub dostępu"));
+        continue;
+      }
+      if (job.type === "delay") {
+        await commit([...engine([item], automationContext(), job), done]);
+        continue;
+      }
+      const url = endpoint(job.type),
+        target = get(job.to);
+      if (
+        !url ||
+        (job.type === "email" &&
+          (!target || target.disabled || !visible(item, target)))
+      ) {
+        await put(done, log("Brak dostępnego połączenia lub odbiorcy"));
+        continue;
+      }
+      await put({ ...job, claimed: now });
+      const payload = {
+        eventId: job.id,
+        record: item.id,
+        key: item.key,
+        message: job.text,
+        to: job.type === "email" ? target.email : undefined,
+      };
+      fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": job.id,
+        },
+        body: JSON.stringify(payload),
+        redirect: "error",
+        signal: AbortSignal.timeout(6000),
+      })
+        .then(
+          (res) => {
+            res.body?.cancel();
+            return res.ok
+              ? "Dostarczono do integracji"
+              : "Błąd integracji HTTP " + res.status;
+          },
+          () => "Błąd połączenia z integracją",
+        )
+        .then((message) => run(() => put(done, log(message))))
+        .catch(() => console.warn("Nie udało się potwierdzić wysyłki."));
+    }
     for (const r of all("ticket")) {
-      if (r.status >= 5) continue;
+      if (r.removedAt || r.status >= 5) continue;
       const alerts = [],
         x = { ...r },
         elapsed = now - r.changed;
@@ -929,7 +1294,21 @@ setInterval(() => {
             });
         }
       }
-      if (alerts.length)
+      if (r.status < 4) {
+        const m = measure(x, now);
+        if (
+          !r.slaEvent &&
+          ((!x.reply && m.first < 0) ||
+            (![2, 3].includes(x.status) && m.left < 0))
+        )
+          x.slaEvent = now;
+        if (r.date && !r.dateEvent && r.date <= day()) x.dateEvent = now;
+      }
+      if (
+        alerts.length ||
+        x.slaEvent !== r.slaEvent ||
+        x.dateEvent !== r.dateEvent
+      )
         await put(
           x,
           ...alerts.map((a) => ({
@@ -961,11 +1340,17 @@ http
       };
       res.setHeader("Cache-Control", "no-store");
       res.setHeader("X-Frame-Options", "DENY");
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.setHeader("Referrer-Policy", "no-referrer");
+      res.setHeader(
+        "Content-Security-Policy",
+        "default-src 'self'; base-uri 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-src 'self' about:; frame-ancestors 'none'; img-src 'self' blob: data: https:; object-src 'none'; connect-src 'self' https://api.github.com; form-action 'self'",
+      );
       if (path === "/mode") {
         res.setHeader("Content-Type", "application/json");
-        return res.end(JSON.stringify({ demo: !!get("p0"), apiVersion: 3 }));
+        return res.end(JSON.stringify({ demo: !!get("p0"), apiVersion: 4 }));
       }
-      if (path === "/live" && current()) {
+      if (path === "/live" && current() && !current().disabled) {
         res.writeHead(200, { "Content-Type": "text/event-stream" });
         res.sessionToken = token;
         clients.add(res);
@@ -973,7 +1358,34 @@ http
         req.on("close", () => clients.delete(res));
         return;
       }
+      if (path.startsWith("/api/file/")) {
+        const f = get(path.slice(10));
+        check(
+          fileAccess(f, current(), { get, visible }),
+          "Brak dostępu do pliku.",
+        );
+        res.setHeader("Content-Type", "application/octet-stream");
+        res.setHeader("X-Content-Type-Options", "nosniff");
+        res.setHeader(
+          "Content-Disposition",
+          "attachment; filename*=UTF-8''" + encodeURIComponent(f.name),
+        );
+        return res.end(Buffer.from(f.content, "base64"));
+      }
       if (path === "/api") {
+        const source = current()?.id || req.socket.remoteAddress,
+          now = Date.now();
+        let meter = traffic.get(source);
+        if (!meter || now - meter.start > 60000) {
+          meter = { start: now, count: 0 };
+          traffic.set(source, meter);
+        }
+        if (++meter.count > 1800) {
+          res.statusCode = 429;
+          return res.end(
+            JSON.stringify({ error: "Zbyt wiele operacji. Odczekaj chwilę." }),
+          );
+        }
         check(
           req.method === "POST" &&
             req.headers["content-type"] === "application/json" &&
@@ -984,9 +1396,13 @@ http
         req.setEncoding("utf8");
         for await (const s of req) {
           buf += s;
-          check(buf.length < 150000, "Zbyt dużo danych");
+          check(buf.length < 11000000, "Zbyt dużo danych");
         }
         const b = JSON.parse(buf);
+        check(
+          ["upload", "canvas"].includes(b.op) || buf.length < 1500000,
+          "Za duże żądanie.",
+        );
         const result = await run(() => act(b, current(), res, token));
         res.setHeader("Content-Type", "application/json");
         return res.end(JSON.stringify(result));

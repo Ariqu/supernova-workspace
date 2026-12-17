@@ -55,7 +55,7 @@ try {
     await page.locator(".hero").waitFor();
   };
   await go();
-  await button("Zaloguj się", page.locator(".sign")).click();
+  await button("Ustawienia", page.locator(".sign")).click();
   await click(".demo button");
   await page.locator(".board article").first().waitFor();
   await snap("board");
@@ -200,7 +200,8 @@ try {
     await page.locator(".hero").waitFor();
     await page.waitForTimeout(1000);
     await page.screenshot({ path: "node_modules/mobile.jpg", quality: 92 });
-    await button("Dołącz do grupy", page.locator(".hero-actions")).click();
+    await button("Ustawienia", page.locator(".sign")).click();
+    await button("Dołącz do grupy").click();
     await page.locator("input[name=code]").fill("invalid");
     await page.locator("input[name=name]").fill("Test");
     await page.locator("input[name=email]").fill("test@test.invalid");
@@ -208,7 +209,7 @@ try {
     await click(".auth-panel .primary");
     await page.getByRole("alert").waitFor();
     await page.keyboard.press("Escape");
-    await button("Zaloguj się", page.locator(".sign")).click();
+    await button("Ustawienia", page.locator(".sign")).click();
     await click(".demo button");
     await page.locator(".board article").first().waitFor();
     await page.waitForTimeout(800);
@@ -233,18 +234,30 @@ try {
     await page.setViewportSize({ width: 1280, height: 800 });
     await click(".profile");
     await button("Wyloguj się").click();
-    await button("Utwórz grupę").click();
-    await page.locator("select[name=groupType]").selectOption("friends");
+    await button("Ustawienia", page.locator(".sign")).click();
+    await button("Zarejestruj się").click();
+    await page.waitForTimeout(360);
+    await page.screenshot({ path: "node_modules/signup.jpg", quality: 94 });
     for (const [k, v] of Object.entries({
       name: "Nila",
       email: "nila@group.test",
-      company: "Atlas",
       password: "Fictional-123",
     }))
       await page.locator("input[name=" + k + "]").fill(v);
     await click(".auth-panel .primary");
-    await page.locator(".board").waitFor();
-    if (!(await page.locator("aside").isVisible())) await click("header .ico");
+    await page.locator(".setup-screen").waitFor();
+    await page.reload();
+    await button("Firma").waitFor();
+    await page.screenshot({ path: "node_modules/profile.jpg", quality: 95 });
+    await button("Firma").click();
+    await page.locator("input[name=company]").fill("Atlas");
+    await button("Przejdź do pulpitu").click();
+    await page.locator(".dash-grid").waitFor();
+    await page.waitForTimeout(650);
+    await page.screenshot({ path: "node_modules/dash.jpg", quality: 94 });
+    assert.match(await page.locator(".workspace").textContent(), /Atlas/);
+    await click(".workspace");
+    await page.locator(".invite-panel").waitFor();
     await button("Zespół").click();
     await button("Wygeneruj kod").click();
     const code = await page.locator(".invite-panel code").innerText();
@@ -254,7 +267,8 @@ try {
     guest.setDefaultTimeout(5800);
     guest.on("pageerror", (err) => errors.push(err.message));
     await guest.goto("http://127.0.0.1:4573");
-    await button("Dołącz do grupy", guest.locator(".hero-actions")).click();
+    await button("Ustawienia", guest.locator(".sign")).click();
+    await button("Dołącz do grupy", guest).click();
     for (const [k, v] of Object.entries({
       name: "Oli",
       email: "oli@group.test",
@@ -318,7 +332,7 @@ try {
     await button("Zespół").click();
     await page.getByLabel("Filtr działu").selectOption({ label: "IT (2)" });
     assert.equal(await page.locator(".tableRow").count(), 2);
-    await button("To Do").click();
+    await button("To Do", page.locator("aside")).click();
     const newTodo = page.getByLabel("Nowe zadanie To Do");
     await newTodo.fill("Przygotować prezentację dla zespołu");
     await button("Oznacz nowe zadanie jako ważne").click();
@@ -334,7 +348,7 @@ try {
     await page.locator(".todo-line .completion").click();
     await page.locator(".todo-line").waitFor({ state: "detached" });
     await page.reload();
-    await button("To Do").click();
+    await button("To Do", page.locator("aside")).click();
     await page.getByText("Zaplanować spotkanie z HR").waitFor();
     await page.screenshot({ path: "node_modules/todo.jpg", quality: 92 });
     await page.locator(".todo-bar").getByText("Ważne").click();
@@ -355,7 +369,7 @@ try {
     await page.locator(".team-line s").waitFor();
     await button("Prywatne").click();
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.getByTitle("Zwiń menu").click();
+    await page.locator(".dock").waitFor();
     await page.locator(".closed").waitFor();
     await page.screenshot({
       path: "node_modules/todo-mobile.jpg",
@@ -367,6 +381,8 @@ try {
         .evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
     );
     await guest.setViewportSize({ width: 390, height: 844 });
+    await guest.locator(".closed").waitFor();
+    await button("Nawigacja · Menu", guest).click();
     await button("Ustawienia", guest).click();
     await button("Struktura firmy", guest).click();
     await guest.locator(".org-name").first().waitFor();
@@ -383,6 +399,55 @@ try {
       "OK · UI · To Do, struktura grupy, synchronizacja i uprawnienia",
     );
     await guest.close();
+    for (const [type, project, width] of [
+      ["Freelance", "Zlecenia klientów", 390],
+      ["Projekt prywatny", "Mój projekt", 820],
+    ]) {
+      const member = await browser.newPage({
+        viewport: { width, height: 844 },
+        locale: "pl-PL",
+      });
+      member.setDefaultTimeout(7500);
+      member.on("pageerror", (err) => errors.push(err.message));
+      await member.goto("http://127.0.0.1:4573");
+      assert.equal(
+        await member
+          .locator(".landing-bar,.hero")
+          .getByRole("button", { name: /Zaloguj|Dołącz|Zarejestruj/ })
+          .count(),
+        0,
+      );
+      await button("Ustawienia", member.locator(".sign")).click();
+      await button("Zarejestruj się", member).click();
+      for (const [name, value] of Object.entries({
+        name: "Ada",
+        email: "ada" + width + "@studio.test",
+        password: "Fictional-123",
+      }))
+        await member.locator("input[name=" + name + "]").fill(value);
+      await member.locator(".auth-panel .primary").click();
+      await button(type, member).click();
+      assert(
+        await member
+          .locator(".setup-screen")
+          .evaluate((x) => x.scrollWidth <= x.clientWidth + 1),
+      );
+      if (width === 390)
+        await member.screenshot({
+          path: "node_modules/profile-mobile.jpg",
+          quality: 94,
+        });
+      await button("Przejdź do pulpitu", member).click();
+      await member.locator(".dash-grid").waitFor();
+      await member.reload();
+      await member.locator(".dash-grid").waitFor();
+      await button(project, member.locator("main")).click();
+      await member.locator(".board").waitFor();
+      await member.close();
+    }
+    console.log(
+      "OK · UI · Firma, Freelance i Projekt prywatny, ustawienia po odświeżeniu",
+    );
   }
   assert.deepEqual(errors, []);
   console.log("OK · UI · " + (capture ? "screenshots" : "desktop + mobile"));

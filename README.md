@@ -1,12 +1,48 @@
-# Supernova 0.2
+# Supernova Workspace
 
-Lokalna aplikacja dla firm i grup znajomych. Łączy tablice projektów, zadania prywatne, kalendarz, skrzynkę, strony i obsługę zgłoszeń IT. To kolejna wersja aplikacji Orbit. Nazwy plików danych i zmiennych środowiskowych pozostały zgodne ze starszą wersją.
+**Wydanie 0.4** · Projekty, osobisty plan dnia i obsługa zgłoszeń IT w jednej przestrzeni. Aplikacja działa lokalnie na Windows. Dane zapisuje serwer Node.js w pliku JSON albo w MongoDB.
 
-![Dynamic Island na tablicy projektu](public/island.jpg)
+![Supernova z otwartą sesją skupienia w Dynamic Island](public/island.jpg)
 
-[Porównanie z Jirą, ClickUp, Microsoft Project i dwoma projektami IT](docs/analiza.md) · [Instrukcja uruchomienia](#uruchomienie-na-windows-10-i-11) · [Ekran startowy](docs/supernova.jpg) · [Schematy](docs/dokumentacja.jpg)
+[Uruchomienie](#uruchomienie-na-windows-10-i-11) · [Przewodnik techniczny](docs/modernizacja.md) · [Schematy](docs/dokumentacja.jpg) · [Analiza porównawcza](docs/analiza.md) · [Pomiary w Chrome](docs/mapa-chrome.md)
 
-## Co nowego w 0.2
+## Pierwsze uruchomienie
+
+Otwórz **START.cmd** i wybierz **Ustawienia** w prawym górnym rogu strony. W panelu znajdziesz logowanie, rejestrację oraz dołączenie kodem. Do zwiedzania aplikacji wystarczy konto demonstracyjne Mili. Wariant **START-CZYSTY.cmd** otwiera osobną instalację bez danych demonstracyjnych przy pierwszym starcie.
+
+Zakładasz własne konto? Wpisz imię, e-mail i hasło. Po rejestracji wybierz rodzaj przestrzeni. Niedokończona konfiguracja wróci po zalogowaniu.
+
+| Wybór | Pierwszy projekt | Najważniejsze elementy pulpitu |
+|---|---|---|
+| Firma | Pierwszy projekt | Zgłoszenia, obciążenie i czasy obsługi |
+| Freelance | Zlecenia klientów | Terminy, kalendarz i ostatnie materiały |
+| Projekt prywatny | Mój projekt | Zadania na dziś, notatka i skróty |
+
+![Wybór przeznaczenia przestrzeni po rejestracji](docs/wybor-przestrzeni.jpg)
+
+[Panel ustawień konta](docs/rejestracja.jpg) · [Wybór na telefonie](docs/wybor-mobile.jpg) · [Pierwszy pulpit firmy](docs/pulpit.jpg)
+
+Kliknięcie **nazwy grupy po lewej** otwiera **Ustawienia → Moja grupa**. Administrator może tam zmienić nazwę i rodzaj grupy oraz wystawić jednorazowe zaproszenie. Zmiana rodzaju zachowuje dotychczasowe projekty i układ pulpitu. Wariant prywatny oznacza początkową konfigurację jednoosobową. Po zaproszeniu innych osób obowiązują zwykłe zasady widoczności. Osobista lista To Do pozostaje prywatna.
+
+## Co nowego w 0.4
+
+- **Moje filtry** w Service Desk pozwalają zapamiętać zapytanie, typ sprawy, opiekuna i kolejność. Zapisany filtr pokazuje aktualne sprawy, do których masz dostęp. Wyniki są wyświetlane po 50.
+
+- **Dynamic Island** pokazuje licznik sesji, alerty, zapis i postęp przesyłania pliku. Kliknięcie powiadomienia prowadzi do sprawy. Po archiwizacji wiadomości możesz ją przywrócić z wyspy.
+- **Pulpit** ma 15 widżetów. Włącz edycję, zmień kolejność i szerokości. W **Ustawienia → Wygląd** ustaw widok początkowy. Centrum sterowania na górnym pasku zmienia dostępność, dźwięki, motyw i przezroczystość.
+- **Kreator formularzy** łączy drzewo pól, bibliotekę, wspólny podgląd i właściwości. Pola mogą zależeć od poprzednich odpowiedzi. Publikacja udostępnia konkretną wersję w **Zgłoś sprawę**.
+- **Moje zgłoszenia** przechowują wysłane odpowiedzi, pliki i historię. Uprawnieni administratorzy włączają korektę przez **Poprawić?**, uzasadniają ją i potwierdzają różnice.
+- **Automatyzacje** obsługują warunki, kolejność akcji, test na wskazanym rekordzie i dziennik wykonań. Przykład reguły i konfigurację integracji opisuje [przewodnik](docs/modernizacja.md).
+- **Mapa struktur** zawiera gałęzie, osoby, relacje, własne typy i bloki informacji. Z elementu można utworzyć rzeczywiste zadanie. Układ zapisuje się automatycznie.
+- **Spotlight** otworzysz przez Ctrl+K lub Cmd+K. Wpisz nazwę dokumentu, zadania, osoby, załącznika albo widoku. Znak `>` ogranicza wyniki do akcji. Alt+Spacja pokazuje podgląd wybranego wyniku.
+
+| [Kreator formularzy](public/form-builder.jpg) | [Mapa struktur](public/org-map.jpg) |
+|---|---|
+| ![Projektowanie usługi](public/form-builder.jpg) | ![Mapa z otwartym panelem elementu](public/org-map.jpg) |
+
+[Strona główna](docs/supernova.jpg) · [Telefon](docs/supernova-mobile.jpg) · [Formularz mobilny](docs/formularz-mobilny.jpg) · [Korekta wpisu](docs/korekta.jpg) · [Automatyzacja](docs/regula.jpg)
+
+## Funkcje wprowadzone w 0.3
 
 - **Dynamic Island** pozwala rozpocząć pracę nad konkretnym zadaniem. Wybierz 15, 25, 50 minut albo ∞. Pauza zatrzymuje licznik. Po osiągnięciu celu czas nadal się nalicza. „Zapisz czas” kończy sesję i dodaje prywatny wpis w „Mojej pracy”. Sesję można wznowić po ponownym otwarciu strony. Stoper w trzeciej zakładce działa niezależnie.
 - **Moja praca** łączy prywatne zadania, przydziały ze wszystkich projektów, wspólne To Do i własną kolejkę IT. Administrator widzi też oczekujące decyzje. Filtry pokazują sprawy na dziś, zaległe, zablokowane i zgłoszenia. Zapisany czas trafia do dnia zakończenia sesji.
@@ -22,8 +58,8 @@ Lokalna aplikacja dla firm i grup znajomych. Łączy tablice projektów, zadania
 - **To Do** w pasku bocznym łączy prywatne zadania z wyspą, widokiem „Moja praca” i kalendarzem. Wpisz tytuł, wybierz termin lub wyczyść datę, a następnie naciśnij Enter. Gwiazdka oznacza ważne zadanie. Kliknięcie tytułu pozwala edytować lub usunąć wpis. Zadania ukończone można przywrócić. W tym widoku skrót **N** otwiera formularz prywatnego zadania.
 - **Ustawienia → Struktura firmy** umożliwiają tworzenie działów i poddziałów. Wybierz np. Zarząd, HR lub IT albo użyj „Dodaj dział”. Wskaż dział nadrzędny, kierownika oraz członków i kliknij „Zapisz dział”. Kierownik jest automatycznie członkiem działu. Jedna osoba może należeć do kilku działów. Tylko właściciel i administrator edytują strukturę. Pozostałe osoby mogą ją przeglądać i filtrować listę w „Zespole”. Usuwanie działu wymaga wcześniejszego przeniesienia jego poddziałów. Nie usuwa kont ani zadań i nie zmienia ról.
 
-- Ekran „Welcome to Supernova” z galerią prawdziwych widoków, opisem działania, zmianami, wyszukiwarką instrukcji i schematami technicznymi i animacjami podczas przewijania.
-- Wybór między firmą a grupą znajomych. Administrator może wystawić jednorazowe zaproszenie z wybraną rolą.
+- Ekran „Welcome to Supernova” z galerią prawdziwych widoków, opisem działania, zmianami, wyszukiwarką instrukcji i schematami technicznymi oraz animacjami podczas przewijania.
+- Dotychczasowe grupy znajomych i konta działają bez ponownej rejestracji.
 - Dynamic Island ze statycznym symbolem, liczbą zadań w toku, wyciszeniem alertów, skrótami do wydarzenia i zadania prywatnego oraz odliczaniem 5, 15, 25 i 50 minut.
 - Osobny panel ustawień z podglądem, motywem grupowym i osobistym, gęstością kart, szerokością przestrzeni roboczej, kontrolą okładek, dźwięków i animacji. Domyślna maksymalna szerokość części roboczej wynosi 1500 px.
 - Szablony zadań dla błędu, funkcji i projektu graficznego. Kopiowanie bez komentarzy, szybkie terminy, szacowanie godzin, okładki i dodawanie kroków przez Enter.
@@ -37,10 +73,12 @@ Zobacz [prywatną listę To Do](docs/to-do.jpg) i [widok struktury firmy](docs/s
 
 ```mermaid
 flowchart TD
-    Start[Welcome to Supernova] --> Rejestracja[Rejestracja grupy lub firmy]
+    Wejscie[Welcome to Supernova] --> Start[Ustawienia konta]
+    Start --> Rejestracja[Rejestracja]
+    Rejestracja --> Wybor[Firma, Freelance lub Projekt prywatny]
     Start --> Kod[Jednorazowy kod grupy]
     Start --> Login[Logowanie]
-    Rejestracja --> Konto[Przestrzeń grupy]
+    Wybor --> Konto[Przestrzeń grupy]
     Kod --> Konto
     Login --> Konto
     Konto --> Zespol[Zespół i role]
@@ -49,7 +87,14 @@ flowchart TD
     Projekt --> Tablica[Tablica, lista, kalendarz]
     Tablica --> Zadanie[Karta, wykonawca, termin, kroki]
     Zadanie --> Raporty[Aktywność i raporty]
-    Konto --> IT[Service Desk]
+    Konto --> Mapa[Mapa struktur]
+    Mapa --> Zadanie
+    Konto --> Studio[Studio]
+    Studio --> Formularz[Kreator i wersje formularza]
+    Formularz --> Portal[Zgłoś sprawę]
+    Portal --> IT[Service Desk]
+    IT --> Wpis[Oryginał i historia korekt]
+    Studio --> Reguly[Reguły i dziennik wykonań]
     IT --> Decyzja{Wymagana zgoda?}
     Decyzja -->|Tak| Admin[Akceptacja lub odrzucenie]
     Decyzja -->|Nie| Kolejka[Kolejka IT i SLA]
@@ -65,6 +110,8 @@ flowchart TD
 | Warstwa | Pliki | Odpowiedzialność |
 |---|---|---|
 | Interfejs | `src/main.tsx`, `src/Landing.tsx`, `src/Panels.tsx`, `src/Organization.tsx`, `src/Work.tsx`, `src/Operations.tsx`, `src/Guide.tsx` | React i TypeScript, wyspa, formularze i widoki |
+| Studio | `src/Forms.tsx`, `src/Rules.tsx`, `src/Canvas.tsx`, `src/Shell.tsx`, `src/Workspace.tsx` | Formularze, procesy, mapa, nawigacja i konfiguracja grupy |
+| Model danych | `schema.mjs`, `graph.mjs`, `studio.mjs`, `rules.mjs`, `spaces.mjs` | Walidacja, dostęp, wersje, reguły i konfiguracje początkowe |
 | Wygląd | `src/*.css`, `public/` | Motywy, responsywność, ikona i zrzuty z wersji demo |
 | Serwer | `server.mjs` | Sesje, widoczność danych, operacje, zdarzenia na żywo i zapisy |
 | Reguły | `sla.mjs`, `seed.mjs`, `workflow.mjs`, `operations.mjs` | Czasy obsługi, statusy, usługi i dane fikcyjne |
@@ -80,7 +127,7 @@ Po aktualizacji zakończ poprzedni proces aplikacji skrótem Ctrl+C w oknie serw
 1. Rozpakuj całe archiwum do folderu z prawem zapisu, np. Dokumenty/Supernova.
 2. Jeśli masz już Node.js 22 lub 24, przejdź dalej. W przeciwnym razie zainstaluj Node.js LTS z https://nodejs.org/ i otwórz folder ponownie.
 3. Kliknij dwukrotnie START.cmd. Pozostaw okno konsoli otwarte. Jeśli przeglądarka nie otworzy się automatycznie, wejdź na http://127.0.0.1:4173.
-4. Kliknij „Zaloguj się” i wybierz profil Mili Solwen. Zakończ pracę za pomocą Ctrl+C w konsoli.
+4. Otwórz „Ustawienia” i wybierz profil Mili Solwen. Zakończ pracę za pomocą Ctrl+C w konsoli.
 
 Nie uruchamiaj index.html bezpośrednio. W paczce jest gotowy frontend w dist. Do zwykłego startu nie potrzebujesz npm, Dockera, WSL, dostępu do internetu ani zewnętrznego konta.
 
@@ -109,7 +156,7 @@ Otwórz drugie okno w trybie incognito i zaloguj się jako Liwia. Dodaj komentar
 
 ## Obsługa
 
-- **Zarejestruj się** tworzy nową firmę lub grupę znajomych i konto właściciela. Aby zaprosić inne osoby, wybierz **Zespół → Wygeneruj kod** albo wpisz `/invite` i przekaż kod prywatnie. Nowa osoba wybiera **Dołącz do grupy**, podaje kod, nazwę, nowy e-mail i hasło. Kod wystarcza na jedno użycie przez 24 godziny. Jedno konto należy do jednej grupy na tej instalacji.
+- **Ustawienia → Zarejestruj się** tworzy przestrzeń i konto właściciela. Aby zaprosić inne osoby, wybierz **Zespół → Wygeneruj kod** albo wpisz `/invite` i przekaż kod prywatnie. Nowa osoba wybiera **Ustawienia → Dołącz do grupy**, podaje kod, nazwę, nowy e-mail i hasło. Kod wystarcza na jedno użycie przez 24 godziny. Jedno konto należy do jednej grupy na tej instalacji.
 - Skrót **N** otwiera tworzenie zadania, **I** otwiera skrzynkę. Działają poza polami tekstowymi i otwartymi oknami. Zmiany osobiste zapisz przez **Ustawienia → Zapisz ustawienia**. Wyciszenie alertów na wyspie nie wyłącza alarmu odliczania.
 
 
@@ -118,7 +165,7 @@ Otwórz drugie okno w trybie incognito i zaloguj się jako Liwia. Dodaj komentar
 - W ustawieniach wyspy zmienisz głośność, font, szerokość, krycie i motyw. Kolor tła jest mieszany z tłem motywu dla czytelności.
 - Przeciągnij kartę pomiędzy kolumnami lub otwórz ją i wybierz status. W filtrach wybierzesz zadania na dziś, zaległe, bez terminu lub z najbliższego tygodnia i posortujesz je według terminu, priorytetu lub nazwy. W formularzu zaznacz „Dodaj kolejne”, aby zachować projekt, wykonawcę i termin dla następnego zadania. Komentarze zapisują się niezależnie.
 - Zespół → Dodaj osobę tworzy pracownika z hasłem początkowym. Pracownik zmienia je po kliknięciu awatara. Własne role mają uprawnienia pracownika. Uprawnienia specjalne mają role wbudowane. Administrator może zmieniać role i zawieszać konta.
-- W Service Desk pracownik widzi własne zgłoszenia. Agent i administrator widzą kolejkę i notatki wewnętrzne. Administrator decyduje o akceptacji. Czas SLA liczony jest od poniedziałku do piątku w godzinach 9–17 według lokalnego zegara, bez wyłączenia świąt. W oczekiwaniu na klienta lub decyzję zegar rozwiązania jest wstrzymany. Reguły harmonogramu działają podczas pracy serwera. Dostępny eksport CSV.
+- W Service Desk pracownik widzi własne zgłoszenia. Agent widzi kolejkę ogólną i sprawy kierowane do swoich działów. Administrator widzi wszystkie sprawy swojej firmy. Obie role mogą dodawać notatki wewnętrzne. Administrator decyduje o akceptacji. Czas SLA liczony jest od poniedziałku do piątku w godzinach 9–17 według lokalnego zegara, bez wyłączenia świąt. W oczekiwaniu na klienta lub decyzję zegar rozwiązania jest wstrzymany. Reguły harmonogramu działają podczas pracy serwera. Dostępny eksport CSV.
 - Strony obsługują HTML i CSS w izolowanym podglądzie. Skrypty i zasoby zewnętrzne są ograniczone. WORLD Beta oznacza widoczność dla zalogowanych firm w tej samej instalacji. Utwórz drugą firmę, zgłoś udział, następnie z konta administratora autora wpisu otwórz zgłoszenie współpracy i wskaż projekt. Partner otrzyma dostęp do całej tablicy z komentarzami. W tej wersji nie ma jeszcze panelu cofania współpracy. Testuj na fikcyjnych danych.
 - Strzałka przy nazwie projektu otwiera ustawienia administratora. Opcjonalnie wpisz publiczne repozytorium GitHub w formacie właściciel/nazwa. Przeglądarka pobiera do 30 ostatnich commitów przy otwarciu lub zmianie projektu. Wymaga internetu i podlega limitom API. Dla powiązania z kartą wpisz klucz zadania w opisie commitu.
 
@@ -141,15 +188,15 @@ npm.cmd test
 npm.cmd start
 ```
 
-Polecenie `npm.cmd test` sprawdza scenariusze aplikacji oraz wszystkie 118 komend na tymczasowych bazach lokalnych, na portach 4378 i 4574. `npm.cmd run docs` odświeża tabelę z katalogu komend.
+Polecenie `npm.cmd test` sprawdza scenariusze aplikacji oraz wszystkie 118 komend na tymczasowych bazach lokalnych, na portach 4378, 4463 i 4574. `npm.cmd run docs` odświeża tabelę z katalogu komend.
 
-Opcjonalny test interfejsu `npm.cmd run test:ui` używa portu 4573, osobnej bazy demo, zainstalowanego Chrome i Playwrighta. Zainstaluj Playwright lokalnie przez `npm.cmd install --no-save playwright` lub ustaw `PLAYWRIGHT_PATH` na katalog modułu. Po kompilacji polecenie `node ui-test.mjs --capture` odświeża cztery zdjęcia demonstracyjne w `public`. Następna kompilacja przenosi je do `dist`.
+Opcjonalny test interfejsu `npm.cmd run test:ui` używa portów 4573 i 4575, osobnej bazy demo, zainstalowanego Chrome i Playwrighta. Zainstaluj Playwright lokalnie przez `npm.cmd install --no-save playwright` lub ustaw `PLAYWRIGHT_PATH` na katalog modułu. Po kompilacji polecenie `node ui-test.mjs --capture` odświeża cztery zdjęcia demonstracyjne w `public`. `node studio-ui.mjs` zapisuje zdjęcia nowych modułów w `node_modules`. Skopiuj `form-builder.jpg` i `org-map.jpg` do `public` przed kolejną kompilacją. `npm.cmd run benchmark` oraz `npm.cmd run benchmark:ui` odtwarzają pomiary opisane w [raporcie algorytmów](docs/wydajnosc-mapy.md) i [teście przeglądarki](docs/mapa-chrome.md).
 
 Dla pierwszego zestawu testów TEST_MONGO_URL kieruje zapis do oddzielnej bazy testowej i zostawia w niej dane. Nigdy nie wskazuj tam bazy roboczej.
 
 ## Zakres wersji
 
-Program jest przeznaczony do prób na jednym komputerze. Nasłuchuje tylko na 127.0.0.1. Nie udostępniaj portów publicznie. Demo pozwala na logowanie jednym kliknięciem. Tryb czysty służy do prób bez kont demo. Nie ma produkcyjnej obsługi SSO, weryfikacji pocztowej, załączników, kanałów Slack/e-mail, webhooków, sprintów, edytora reguł ani rozbudowanej macierzy uprawnień. Dla dużego zespołu potrzebne będą m.in. paginacja, transakcje obejmujące wiele dokumentów, audyt bezpieczeństwa i kopie zapasowe. Gdy inna osoba zapisze zmiany w otwartej karcie, skopiuj swój wpis i otwórz kartę ponownie przed zapisem. Nie ma automatycznego scalania zmian.
+Program jest przeznaczony do prób na jednym komputerze. Nasłuchuje tylko na 127.0.0.1. Nie udostępniaj portów publicznie. Demo pozwala na logowanie jednym kliknięciem. Tryb czysty służy do prób bez kont demo. Integracje e-mail i API wymagają własnego odbiornika HTTPS. Wdrożenie firmowe wymaga dodatkowo m.in. uwierzytelniania organizacyjnego, ochrony i skanowania plików, kopii poza urządzeniem, transakcji wielodokumentowych MongoDB oraz oceny obciążenia i bezpieczeństwa. Szczegóły migracji, odtwarzania danych i konfliktów zawiera [przewodnik techniczny](docs/modernizacja.md).
 
 ## Konsola administratora
 

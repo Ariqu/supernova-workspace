@@ -149,7 +149,7 @@ export async function executeOperation(
       (t) => t.org === org && t.who === b.from && t.status !== 3,
     );
     const cases = all("ticket").filter(
-      (t) => t.org === org && t.who === b.from && t.status < 4,
+      (t) => !t.removedAt && t.org === org && t.who === b.from && t.status < 4,
     );
     check(
       !cases.length || agent(target),
@@ -163,6 +163,10 @@ export async function executeOperation(
       "Odbiorca jest obserwatorem w jednym z projektów.",
     );
     const list = [...affected, ...cases];
+    check(
+      list.every((t) => visible(t, target)),
+      "Odbiorca nie ma dostępu do wszystkich wskazanych działów.",
+    );
     check(
       list.length > 0 &&
         Array.isArray(b.preview) &&
