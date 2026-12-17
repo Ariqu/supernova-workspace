@@ -1,0 +1,29 @@
+{
+  "name": "orbit-desktop",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "start": "node server.mjs",
+    "test": "node test.mjs && node commands-test.mjs",
+    "test:ui": "node ui-test.mjs",
+    "docs": "node docs.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@openuidev/react-ui": "^0.20.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "dompurify": "^3.5.1",
+    "lucide-react": "^0.545.0",
+    "mongodb": "^6.22.0",
+    "motion": "^12.43.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}
